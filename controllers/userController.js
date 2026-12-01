@@ -13,7 +13,7 @@ const generateToken = (userId)=>{
 // POST: /api/users/register
 export const registerUser = async (req, res) => {
     try {
-        const {name, email, password} = req.body;
+        const {name, email, password, role, company, website, contactNumber} = req.body;
 
         // check if required fields are present
         if(!name || !email || !password){
@@ -28,9 +28,16 @@ export const registerUser = async (req, res) => {
 
         // create new user
          const hashedPassword = await bcrypt.hash(password, 10)
-         const newUser = await User.create({
-            name, email, password: hashedPassword
-         })
+        const normalizedRole = role === 'recruiter' ? 'recruiter' : 'user';
+        const newUser = await User.create({
+            name,
+            email,
+            password: hashedPassword,
+            role: normalizedRole,
+            company: normalizedRole === 'recruiter' ? (company || '') : undefined,
+            website: normalizedRole === 'recruiter' ? (website || '') : undefined,
+            contactNumber: normalizedRole === 'recruiter' ? (contactNumber || '') : undefined,
+        });
 
          // return success message
          const token = generateToken(newUser._id)

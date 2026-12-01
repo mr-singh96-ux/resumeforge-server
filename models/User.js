@@ -5,6 +5,12 @@ const UserSchema = new mongoose.Schema({
     name: {type: String, required: true },
     email: {type: String, required: true, unique: true },
     password: {type: String, required: true },
+    role: {type: String, enum: ['user','recruiter'], default: 'user' },
+    // Optional recruiter fields
+    company: {type: String},
+    website: {type: String},
+    contactNumber: {type: String},
+
 }, {timestamps: true })
 
 UserSchema.methods.comparePassword = function (password){
